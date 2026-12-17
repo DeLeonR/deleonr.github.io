@@ -67,7 +67,17 @@ if (dialog) {
   const compose = tasks.querySelector('#compose');
   const appearance = tasks.querySelector('#appearance');
   const motion = tasks.querySelector('#motion');
-  const prompt = tasks.querySelector('p');
+  const history = tasks.querySelector('#history');
+  const ask = tasks.querySelector('#ask');
+  const send = tasks.querySelector('#ask-send');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function suggestions() {
+    compose.textContent = fields.some(field => field.value) ? 'Resume draft' : 'Send a message';
+    appearance.textContent = document.body.classList.contains('light') ? 'Dark mode' : 'Light mode';
+    motion.hidden = reduced.matches;
+    motion.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
+  }
 
   function showTasks() {
     chatting = true;
@@ -75,28 +85,90 @@ if (dialog) {
     heading.textContent = 'Site assistant';
     form.hidden = log.hidden = menu.hidden = true;
     tasks.hidden = false;
-    prompt.textContent = 'Hi! What would you like to do?';
-    compose.textContent = fields.some(field => field.value) ? 'Continue your message' : 'Send a message';
-    appearance.textContent = document.body.classList.contains('light') ? 'Switch to dark mode' : 'Switch to light mode';
-    motion.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    motion.textContent = motionPaused ? 'Resume background' : 'Pause background';
-    compose.focus();
+    suggestions();
+    ask.focus();
+    history.scrollTop = history.scrollHeight;
   }
   menu.onclick = showTasks;
-  compose.onclick = () => {
+
+  function addLine(text, visitor = false) {
+    const line = document.createElement('p');
+    line.textContent = text;
+    if (visitor) line.className = 'visitor';
+    history.append(line);
+    history.scrollTop = history.scrollHeight;
+  }
+
+  function startMessage() {
     if (sent) restart.click();
     else render(step);
+  }
+
+  function respond(text) {
+    addLine(text, true);
+    const q = text.toLowerCase();
+    if (/\b(send|leave|write|compose|resume)\b.*\b(email|message|note|draft)\b|^(contact|email|message)\b/.test(q)) {
+      addLine('I’ll help you prepare it. You’ll review it before sending.');
+      startMessage();
+      return;
+    }
+    if (/\b(why|when|automatic|schedule)\b/.test(q) && /theme|light|dark|mode/.test(q)) {
+      addLine('Light mode starts at 7 AM and dark mode at 7 PM, using your local time. Manual changes last until the next switch.');
+    } else if (/\b(contact|reach|email|message|touch)\b/.test(q)) {
+      addLine('Use the envelope for the full form, or type “send a message” and I’ll guide you through it.');
+    } else if (/who (runs|owns|made|built)|about (you|this)|what is this|who are you/.test(q)) {
+      addLine('This is DELE0N’s personal site. I’m a guided assistant. I can help you reach the owner or adjust the page.');
+    } else if (/\b(dark|light|darker|lighter|theme|night mode|day mode)\b/.test(q)) {
+      const light = document.body.classList.contains('light');
+      const target = /dark|night/.test(q) ? false : /light|day/.test(q) ? true : !light;
+      if (target !== light) theme.click();
+      addLine(target ? 'Light mode is on.' : 'Dark mode is on.');
+    } else if (/\b(pause|stop|resume|restart|freeze|play)\b/.test(q)) {
+      motionPaused = !/resume|restart|play/.test(q);
+      addLine(reduced.matches ? 'Your device has reduced motion enabled.' :
+        motionPaused ? 'The horizon will stay still.' : 'The horizon will move again when you close the chat.');
+    } else if (/\b(hi|hello|hey|help|options)\b|what can you do|how does this/.test(q)) {
+      addLine('I can help you send a message, change the theme or pause the background. Try “make it darker” or “when does light mode start?”');
+    } else {
+      addLine('I only know about this site. Would you like to ask the owner? You can review your question before sending.');
+      if (!fields[2].value) {
+        const forward = document.createElement('button');
+        forward.textContent = 'Use as message';
+        forward.onclick = () => {
+          if (fields[2].value) return startMessage();
+          sent = false;
+          statusText.textContent = '';
+          fields[2].value = text;
+          render(0);
+        };
+        history.append(forward);
+      }
+    }
+    suggestions();
+    history.scrollTop = history.scrollHeight;
+    ask.focus();
+  }
+
+  tasks.querySelectorAll('#suggestions button').forEach(button => {
+    button.onclick = () => respond(button.textContent);
+  });
+  ask.oninput = () => {
+    send.disabled = !ask.value.trim();
+    ask.style.height = 'auto';
+    ask.style.height = ask.scrollHeight + 2 + 'px';
   };
-  appearance.onclick = () => {
-    theme.click();
-    dialog.close();
+  send.onclick = () => {
+    const text = ask.value.trim();
+    if (!text) return;
+    ask.value = '';
+    ask.oninput();
+    respond(text);
   };
-  motion.onclick = () => {
-    motionPaused = !motionPaused;
-    dialog.close();
-  };
-  tasks.querySelector('#help').onclick = () => {
-    prompt.textContent = 'The theme follows your local time, switching at 7 AM and 7 PM. Use the sun or moon to override it. The envelope opens the full form, or I can guide you through a message here.';
+  ask.onkeydown = event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      send.click();
+    }
   };
 
   function render(index) {
@@ -138,6 +210,7 @@ if (dialog) {
     if (chat && !submit.disabled) showTasks();
     else render(step);
     dialog.showModal();
+    if (!tasks.hidden) ask.focus();
     updateMotion();
   }
   document.querySelector('#contact').onclick = () => openContact(false);

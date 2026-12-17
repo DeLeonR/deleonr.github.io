@@ -230,16 +230,41 @@ dialog [hidden] { display: none }
 #conversation button:hover { text-decoration: underline }
 #next, #restart { width: auto; padding: 0 18px; justify-self: end }
 
-#tasks p { color: var(--muted); line-height: 1.5 }
-#tasks button:not([hidden]) {
-  width: 100%;
-  height: auto;
-  min-height: 44px;
-  padding: 10px 16px;
-  margin-top: 8px;
-  justify-content: flex-start;
-  text-align: left;
+#history {
+  height: clamp(110px, 31dvh, 260px);
+  overflow-y: auto;
+  padding: 4px;
   font-size: 15px;
+  line-height: 1.5;
 }
-#tasks button:hover { background: #8882 }
+#history p { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere }
+#history .visitor {
+  width: fit-content;
+  max-width: 90%;
+  margin-left: auto;
+  background: #8882;
+  border-radius: 16px 16px 4px;
+  padding: 8px 14px;
+}
+#suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px }
+#suggestions button, #history button {
+  width: auto;
+  height: 30px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#suggestions button:hover, #history button:hover { color: var(--ink); background: #8882 }
+.composer {
+  display: flex;
+  align-items: flex-end;
+  padding: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 22px;
+}
+.composer:focus-within { border-color: var(--muted) }
+#ask { resize: none; margin: 0; padding: 7px; line-height: 20px; max-height: 100px; border: none; outline: none }
+#ask-send { flex: none; width: 34px; height: 34px; background: var(--ink); color: var(--bg) }
+#ask-send:disabled { opacity: .35; cursor: default }
 #menu { width: auto; border: 0; background: transparent; font-size: 14px; color: var(--muted) }

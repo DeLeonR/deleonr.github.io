@@ -26,8 +26,8 @@
   }
   </script>
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon-gray.svg">
-  <link rel="stylesheet" href="style.css?v=2.3.0a">
-  <script defer src="site.js?v=2.3.0a"></script>
+  <link rel="stylesheet" href="style.css?v=2.4.0">
+  <script defer src="site.js?v=2.4.0"></script>
 </head>
 <body>
   <div class="horizon" aria-hidden="true">
@@ -78,16 +78,26 @@
     </nav>
   </footer>
   <dialog aria-labelledby="heading">
-    <button id="close" aria-label="Close contact form">×</button>
+    <button id="close" aria-label="Close dialog">×</button>
     <h2 id="heading">Send a message<span>.</span></h2>
     <section id="tasks" hidden>
-      <p role="status">Hi! What would you like to do?</p>
-      <button id="compose">Send a message</button>
-      <button id="appearance">Switch theme</button>
-      <button id="motion">Pause background</button>
-      <button id="help">How does this page work?</button>
+      <div id="history" role="log" aria-label="Site chat">
+        <p>Hi! How can I help you with this site?</p>
+      </div>
+      <div id="suggestions" aria-label="Suggestions">
+        <button id="compose">Send a message</button>
+        <button id="appearance">Switch theme</button>
+        <button id="motion">Pause motion</button>
+        <button id="help">Help</button>
+      </div>
+      <div class="composer">
+        <textarea id="ask" rows="1" maxlength="2000" aria-label="Ask the site assistant" placeholder="Ask a question…"></textarea>
+        <button id="ask-send" aria-label="Send to assistant" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+      </div>
     </section>
-    <button id="menu" hidden>← All options</button>
+    <button id="menu" hidden>← Back to chat</button>
     <div id="conversation" role="log" aria-label="Conversation" hidden></div>
     <form action="https://api.web3forms.com/submit" method="post">
       <input type="hidden" name="access_key" value="7b3ad87e-e480-4bda-bb88-64ace9091849" />
