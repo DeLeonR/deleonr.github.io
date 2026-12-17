@@ -99,7 +99,39 @@ if (dialog) {
     else render(step);
   }
 
-  function respond(text) {
+  const endpoint = document.querySelector('meta[name="assistant-endpoint"]')?.content;
+  let waiting = false;
+
+  async function lookup(question) {
+    if (!endpoint) return null;
+    waiting = true;
+    send.disabled = true;
+    const pending = document.createElement('p');
+    pending.textContent = 'Checking…';
+    history.append(pending);
+    history.scrollTop = history.scrollHeight;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+        signal: AbortSignal.timeout(4000)
+      });
+      if (!response.ok) return null;
+      const { answer } = await response.json();
+      return typeof answer === 'string' ? answer.trim() : null;
+    } catch {
+      return null;
+    } finally {
+      pending.remove();
+      waiting = false;
+      send.disabled = waiting || !ask.value.trim();
+    }
+  }
+
+  async function respond(text) {
     addLine(text, true);
     const q = text.toLowerCase();
     if (/\b(send|leave|write|compose|resume)\b.*\b(email|message|note|draft)\b|^(contact|email|message)\b/.test(q)) {
@@ -109,9 +141,9 @@ if (dialog) {
     }
     if (/\b(why|when|automatic|schedule)\b/.test(q) && /theme|light|dark|mode/.test(q)) {
       addLine('Light mode starts at 7 AM and dark mode at 7 PM, using your local time. Manual changes last until the next switch.');
-    } else if (/\b(contact|reach|email|message|touch)\b/.test(q)) {
+    } else if (/^(how (can|do) i |can i )?(contact|reach|email|message|get in touch with) (you|the owner)[?.! ]*$/.test(q)) {
       addLine('Type “send a message” to get started.');
-    } else if (/who (runs|owns|made|built)|about (you|this)|what is this|who are you/.test(q)) {
+    } else if (/who (runs|owns|made|built) (this|the) (site|website)|^about (you|this site)[?.! ]*$|^what is this( site)?[?.! ]*$|^who are you[?.! ]*$/.test(q)) {
       addLine('This is DELE0N’s personal site. I’m a guided assistant. I can help you reach the owner or adjust the page.');
     } else if (/\b(dark|light|darker|lighter|theme|night mode|day mode)\b/.test(q)) {
       const light = document.body.classList.contains('light');
@@ -125,6 +157,12 @@ if (dialog) {
     } else if (/^(hi|hello|hey|help|options|what can you do|how does this work)[!?. ]*$/.test(q)) {
       addLine('I can answer questions about this site or help you send a message.');
     } else {
+      const answer = await lookup(text);
+      if (!tasks.hidden && answer) {
+        addLine(answer);
+        return;
+      }
+      if (tasks.hidden) return;
       addLine('I don’t have an answer for that. Would you like to send a message to the owner?');
       if (fields[2].value) {
         addLine('Choose “Resume draft” to continue your existing message.');
@@ -150,13 +188,13 @@ if (dialog) {
     button.onclick = () => respond(button.textContent);
   });
   ask.oninput = () => {
-    send.disabled = !ask.value.trim();
+    send.disabled = waiting || !ask.value.trim();
     ask.style.height = 'auto';
     ask.style.height = ask.scrollHeight + 2 + 'px';
   };
   send.onclick = () => {
     const text = ask.value.trim();
-    if (!text) return;
+    if (waiting || !text) return;
     ask.value = '';
     ask.oninput();
     respond(text);
