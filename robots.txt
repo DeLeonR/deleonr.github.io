@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dele0n.com/sitemap.xml
