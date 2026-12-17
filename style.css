@@ -15,7 +15,10 @@ body {
   --glow: #41414155;
   margin: 0;
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
+  --edge: 5vw;
+  --footer-pad: 3.5vh;
+  --target: 44px;
   display: grid;
   grid-template-rows: auto 1fr auto;
   background: radial-gradient(ellipse at 50% 38%, var(--glow), transparent 54%), var(--bg);
@@ -36,7 +39,7 @@ header, footer, nav, a:not([hidden]), button {
   align-items: center;
   justify-content: space-between;
 }
-header, footer { padding: 3.5vh 5vw }
+header, footer { padding: var(--footer-pad) var(--edge) }
 strong { letter-spacing: .17em; font-size: 18px; font-weight: 750 }
 h2 span { color: var(--accent) }
 button, a {
@@ -51,13 +54,14 @@ button {
   border-radius: 50px;
   border: 1px solid var(--line);
   background: #9999990d;
-  width: 44px;
-  height: 44px;
+  width: var(--target);
+  height: var(--target);
 }
 button:hover, a:hover { transform: translateY(-2px); color: var(--accent) }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
 svg { width: 21px; height: 21px }
 button svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
+#theme svg { width: 16px; height: 16px }
 .moon, .light .sun { display: none }
 .light .moon { display: block }
 main { text-align: center; align-self: center; padding: 32px 0 }
@@ -84,11 +88,21 @@ main img {
 footer { color: var(--muted); font-size: 14px }
 footer { justify-content: flex-end }
 nav { gap: 6px }
-#contact { background: transparent; border: 0 }
+#theme, #contact { background: transparent; border: 0 }
 a { width: 44px; justify-content: center; min-height: 44px }
 a svg { fill: currentColor; width: 23px; height: 23px }
 dialog {
-  width: min(440px, 92vw);
+  --bottom: calc(var(--footer-pad) + var(--target) + 8px);
+  position: fixed;
+  inset: auto var(--edge) var(--bottom) auto;
+  margin: 0;
+  width: min(390px, 90vw);
+  max-height: calc(100vh - var(--bottom) - 12px);
+  max-height: calc(100dvh - var(--bottom) - 12px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform-origin: calc(100% - var(--target) / 2) calc(100% + var(--target) / 2 + 8px);
+  box-shadow: 0 12px 48px #0002;
   padding: 30px;
   border-radius: 24px;
   background: var(--panel);
@@ -96,7 +110,13 @@ dialog {
   color: inherit;
   border: 1px solid var(--line);
 }
-dialog::backdrop { background: #06060688; backdrop-filter: blur(6px) }
+dialog::backdrop { background: #0002 }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: open-contact .28s cubic-bezier(.2,.8,.2,1) }
+}
+@keyframes open-contact {
+  from { opacity: 0; transform: scale(.08) }
+}
 #close { position: absolute; top: 20px; right: 18px; font-size: 24px }
 h2 { margin: 0 50px 22px 0; letter-spacing: -.04em }
 form { display: grid; gap: 16px }
