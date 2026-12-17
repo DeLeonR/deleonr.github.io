@@ -65,8 +65,6 @@ if (dialog) {
   const tasks = dialog.querySelector('#tasks');
   const menu = dialog.querySelector('#menu');
   const compose = tasks.querySelector('#compose');
-  const appearance = tasks.querySelector('#appearance');
-  const motion = tasks.querySelector('#motion');
   const history = tasks.querySelector('#history');
   const ask = tasks.querySelector('#ask');
   const send = tasks.querySelector('#ask-send');
@@ -74,15 +72,12 @@ if (dialog) {
 
   function suggestions() {
     compose.textContent = fields.some(field => field.value) ? 'Resume draft' : 'Send a message';
-    appearance.textContent = document.body.classList.contains('light') ? 'Dark mode' : 'Light mode';
-    motion.hidden = reduced.matches;
-    motion.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
   }
 
   function showTasks() {
     chatting = true;
     dialog.classList.add('chatting');
-    heading.textContent = 'Site assistant';
+    heading.textContent = 'Assitant';
     form.hidden = log.hidden = menu.hidden = true;
     tasks.hidden = false;
     suggestions();
@@ -115,7 +110,7 @@ if (dialog) {
     if (/\b(why|when|automatic|schedule)\b/.test(q) && /theme|light|dark|mode/.test(q)) {
       addLine('Light mode starts at 7 AM and dark mode at 7 PM, using your local time. Manual changes last until the next switch.');
     } else if (/\b(contact|reach|email|message|touch)\b/.test(q)) {
-      addLine('Use the envelope for the full form, or type “send a message” and I’ll guide you through it.');
+      addLine('Type “send a message” and I’ll guide you through it.');
     } else if (/who (runs|owns|made|built)|about (you|this)|what is this|who are you/.test(q)) {
       addLine('This is DELE0N’s personal site. I’m a guided assistant. I can help you reach the owner or adjust the page.');
     } else if (/\b(dark|light|darker|lighter|theme|night mode|day mode)\b/.test(q)) {
@@ -123,17 +118,19 @@ if (dialog) {
       const target = /dark|night/.test(q) ? false : /light|day/.test(q) ? true : !light;
       if (target !== light) theme.click();
       addLine(target ? 'Light mode is on.' : 'Dark mode is on.');
-    } else if (/\b(pause|stop|resume|restart|freeze|play)\b/.test(q)) {
+    } else if (/^(pause|stop|resume|restart|freeze|play)( (the )?(motion|animation|background|horizon))?[!?. ]*$/.test(q)) {
       motionPaused = !/resume|restart|play/.test(q);
       addLine(reduced.matches ? 'Your device has reduced motion enabled.' :
         motionPaused ? 'The horizon will stay still.' : 'The horizon will move again when you close the chat.');
-    } else if (/\b(hi|hello|hey|help|options)\b|what can you do|how does this/.test(q)) {
-      addLine('I can help you send a message, change the theme or pause the background. Try “make it darker” or “when does light mode start?”');
+    } else if (/^(hi|hello|hey|help|options|what can you do|how does this work)[!?. ]*$/.test(q)) {
+      addLine('I can answer questions about this site or help you send a message.');
     } else {
-      addLine('I only know about this site. Would you like to ask the owner? You can review your question before sending.');
-      if (!fields[2].value) {
+      addLine('I don’t have an answer for that. Would you like to send a message to the owner?');
+      if (fields[2].value) {
+        addLine('Choose “Resume draft” to continue your existing message.');
+      } else {
         const forward = document.createElement('button');
-        forward.textContent = 'Use as message';
+        forward.textContent = 'Send a message';
         forward.onclick = () => {
           if (fields[2].value) return startMessage();
           sent = false;
@@ -180,7 +177,7 @@ if (dialog) {
     log.replaceChildren();
     log.hidden = !chatting;
     dialog.classList.toggle('chatting', chatting);
-    heading.textContent = chatting ? 'Site assistant' : 'Send a message.';
+    heading.textContent = chatting ? 'Assitant' : 'Send a message.';
     fields.forEach((field, i) => {
       field.closest('label').hidden = chatting && (i !== step || sent);
       field.disabled = chatting && !reviewing && i !== step;

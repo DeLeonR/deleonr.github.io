@@ -194,7 +194,7 @@ header strong.faded svg { opacity: 0 }
 .missing a { width: fit-content; margin: auto; padding: 0 20px; border: 1px solid var(--line); border-radius: 24px }
 
 #chat { background: transparent; border: 0 }
-dialog [hidden] { display: none }
+nav button[hidden], dialog [hidden] { display: none }
 .chatting { transform-origin: calc(100% - 72px) calc(100% + 30px) }
 #conversation:not([hidden]) {
   display: flex;
