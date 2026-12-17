@@ -251,7 +251,7 @@ nav button[hidden], dialog [hidden] { display: none }
   border-radius: 16px 16px 4px;
   padding: 8px 14px;
 }
-#suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px }
+#suggestions:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px }
 #suggestions button, #history button {
   width: auto;
   height: 30px;
