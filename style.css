@@ -1,0 +1,148 @@
+@font-face {
+  font-family: Geist;
+  src: url(geist.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { box-sizing: border-box }
+body {
+  --bg: #090909;
+  --ink: #fafafa;
+  --muted: #bcbcbc;
+  --accent: #eeeeee;
+  --line: #9999993d;
+  --panel: #181818ed;
+  --glow: #41414155;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: radial-gradient(ellipse at 50% 38%, var(--glow), transparent 54%), var(--bg);
+  color: var(--ink);
+  font: 16px Geist, sans-serif;
+}
+body.light {
+  --bg: #fafafa;
+  --ink: #111111;
+  --accent: #333333;
+  --muted: #555555;
+  --panel: #ffffffed;
+  --glow: #dddddd91;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1 }
+header, footer, nav, a:not([hidden]), button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header, footer { padding: 3.5vh 5vw }
+strong { letter-spacing: .17em; font-size: 18px; font-weight: 750 }
+h2 span { color: var(--accent) }
+button, a {
+  cursor: pointer;
+  color: inherit;
+  transition: transform .2s, color .2s, background .2s;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  justify-content: center;
+  border-radius: 50px;
+  border: 1px solid var(--line);
+  background: #9999990d;
+  width: 44px;
+  height: 44px;
+}
+button:hover, a:hover { transform: translateY(-2px); color: var(--accent) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+svg { width: 21px; height: 21px }
+button svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
+.moon, .light .sun { display: none }
+.light .moon { display: block }
+main { text-align: center; align-self: center; padding: 32px 0; animation: enter .75s ease-out }
+main img {
+  width: min(46vw, 34vh, 300px);
+  height: auto;
+  filter: brightness(1.8) drop-shadow(0 0 14px #aaaaaa38);
+}
+.light main img { filter: brightness(.36) }
+.primary {
+  width: auto;
+  padding: 0 26px;
+  height: 54px;
+  gap: 18px;
+  margin: auto;
+  border: 1px solid #aaaaaa80;
+  color: white;
+  font-weight: 550;
+  background: linear-gradient(#535353, #262626);
+  box-shadow: 0 6px 32px #11111144;
+}
+.primary:hover { color: white; background: #262626 }
+.primary:disabled { opacity: .65; cursor: wait }
+footer { color: var(--muted); font-size: 14px }
+footer { justify-content: flex-end }
+nav { gap: 6px }
+#contact { background: transparent; border: 0 }
+a { width: 44px; justify-content: center; min-height: 44px }
+a svg { fill: currentColor; width: 23px; height: 23px }
+dialog {
+  width: min(440px, 92vw);
+  padding: 30px;
+  border-radius: 24px;
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  color: inherit;
+  border: 1px solid var(--line);
+}
+dialog::backdrop { background: #06060688; backdrop-filter: blur(6px) }
+#close { position: absolute; top: 20px; right: 18px; font-size: 24px }
+h2 { margin: 0 50px 22px 0; letter-spacing: -.04em }
+form { display: grid; gap: 16px }
+label, output { font-size: 14px }
+input, textarea {
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  font: 16px Geist, sans-serif;
+  width: 100%;
+  background: var(--bg);
+  color: inherit;
+  resize: vertical;
+}
+form .primary { width: 100% }
+output:empty { display: none }
+@keyframes enter { from { opacity: 0; transform: translateY(12px) } }
+@media (max-width: 560px) {
+  nav { gap: 12px }
+  footer { font-size: 12px }
+  a { gap: 3px }
+  dialog { padding: 26px 18px }
+}
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none }
+  button, a { transition: none }
+}
+strong span {
+  color: #999;
+  font-variant-numeric: slashed-zero;
+  background: linear-gradient(135deg, #888 25%, #ddd 46%, #909090 65%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.light strong span {
+  background-image: linear-gradient(135deg, #545454 25%, #999 46%, #555 65%);
+}
+@media (forced-colors: active) {
+  strong span { -webkit-text-fill-color: currentColor }
+}
+
+header strong { animation: hide-wordmark .8s ease 5s forwards }
+@keyframes hide-wordmark {
+  to { opacity: 0; visibility: hidden }
+}
+@media (prefers-reduced-motion: reduce) {
+  header strong { animation-duration: 0s }
+}
