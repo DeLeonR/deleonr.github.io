@@ -60,7 +60,7 @@ svg { width: 21px; height: 21px }
 button svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
 .moon, .light .sun { display: none }
 .light .moon { display: block }
-main { text-align: center; align-self: center; padding: 32px 0; animation: enter .75s ease-out }
+main { text-align: center; align-self: center; padding: 32px 0 }
 main img {
   width: min(46vw, 34vh, 300px);
   height: auto;
@@ -114,7 +114,6 @@ input, textarea {
 }
 form .primary { width: 100% }
 output:empty { display: none }
-@keyframes enter { from { opacity: 0; transform: translateY(12px) } }
 @media (max-width: 560px) {
   nav { gap: 12px }
   footer { font-size: 12px }
@@ -122,23 +121,23 @@ output:empty { display: none }
   dialog { padding: 26px 18px }
 }
 @media (prefers-reduced-motion: reduce) {
-  main { animation: none }
   button, a { transition: none }
 }
-strong span {
-  color: #999;
-  font-variant-numeric: slashed-zero;
-  background: linear-gradient(135deg, #888 25%, #ddd 46%, #909090 65%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+header strong svg { display: block; width: 100px; height: 24px; fill: currentColor }
+@media (prefers-reduced-motion: no-preference) {
+  header strong tspan {
+    stroke: currentColor;
+    stroke-width: .65;
+    stroke-dasharray: 80;
+    animation: draw-wordmark 250ms ease-out calc(var(--i) * 250ms) both;
+  }
 }
-.light strong span {
-  background-image: linear-gradient(135deg, #545454 25%, #999 46%, #555 65%);
+@keyframes draw-wordmark {
+  from { opacity: 0; stroke-dashoffset: 80; fill-opacity: 0 }
+  10% { opacity: 1 }
+  65% { fill-opacity: 0 }
+  to { stroke-dashoffset: 0; stroke-opacity: 0; fill-opacity: 1 }
 }
-@media (forced-colors: active) {
-  strong span { -webkit-text-fill-color: currentColor }
-}
-
 header strong { animation: hide-wordmark .8s ease 5s forwards }
 @keyframes hide-wordmark {
   to { opacity: 0; visibility: hidden }
@@ -146,3 +145,9 @@ header strong { animation: hide-wordmark .8s ease 5s forwards }
 @media (prefers-reduced-motion: reduce) {
   header strong { animation-duration: 0s }
 }
+
+.missing { padding: 24px 0 10vh }
+.missing img { width: min(32vw, 20vh, 160px) }
+.missing h1 { font-size: clamp(48px, 8vw, 84px); letter-spacing: -.055em; margin: 16px 0 0 }
+.missing p { margin: 0 0 24px; color: var(--muted) }
+.missing a { width: fit-content; margin: auto; padding: 0 20px; border: 1px solid var(--line); border-radius: 24px }

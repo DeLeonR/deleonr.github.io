@@ -31,43 +31,45 @@ theme.onclick = () => {
 };
 
 const dialog = document.querySelector('dialog');
-const form = document.querySelector('form');
-const submit = form.querySelector('button');
-const statusText = form.querySelector('output');
-document.querySelector('#contact').onclick = () => dialog.showModal();
-document.querySelector('#close').onclick = () => dialog.close();
-form.oninput = () => {
-  form.elements.message.setCustomValidity('');
-  statusText.textContent = '';
-};
-form.onsubmit = async event => {
-  event.preventDefault();
-  if (submit.disabled || form.elements.botcheck.checked) return;
-  if (!form.elements.message.value.trim()) {
-    form.elements.message.setCustomValidity('Please enter a message.');
-    form.reportValidity();
-    return;
-  }
-  const data = new FormData(form);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-  submit.disabled = true;
-  statusText.textContent = 'Sending…';
-  try {
-    const response = await fetch(form.action, {
-      method: 'POST', body: data, signal: controller.signal,
-      headers: { Accept: 'application/json' }
-    });
-    if (!response.ok || !(await response.json()).success) throw new Error();
-    if ([...data].every(([key, value]) => form.elements[key].value === value)) form.reset();
-    statusText.textContent = 'Thanks! Your message was sent.';
-  } catch {
-    statusText.textContent = 'Couldn’t confirm delivery. Your message is still here. Please try again.';
-  } finally {
-    clearTimeout(timer);
-    submit.disabled = false;
-  }
-};
+if (dialog) {
+  const form = document.querySelector('form');
+  const submit = form.querySelector('button');
+  const statusText = form.querySelector('output');
+  document.querySelector('#contact').onclick = () => dialog.showModal();
+  document.querySelector('#close').onclick = () => dialog.close();
+  form.oninput = () => {
+    form.elements.message.setCustomValidity('');
+    statusText.textContent = '';
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled || form.elements.botcheck.checked) return;
+    if (!form.elements.message.value.trim()) {
+      form.elements.message.setCustomValidity('Please enter a message.');
+      form.reportValidity();
+      return;
+    }
+    const data = new FormData(form);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    submit.disabled = true;
+    statusText.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST', body: data, signal: controller.signal,
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok || !(await response.json()).success) throw new Error();
+      if ([...data].every(([key, value]) => form.elements[key].value === value)) form.reset();
+      statusText.textContent = 'Thanks! Your message was sent.';
+    } catch {
+      statusText.textContent = 'Couldn’t confirm delivery. Your message is still here. Please try again.';
+    } finally {
+      clearTimeout(timer);
+      submit.disabled = false;
+    }
+  };
+}
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -120,3 +122,14 @@ function scheduleTheme() {
   }, 60000 - Date.now() % 60000);
 }
 scheduleTheme();
+
+// Public site identifier from Cloudflare Web Analytics, never an API key.
+const analyticsToken = '';
+if (analyticsToken && location.hostname === 'dele0n.com' &&
+    !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' &&
+    !document.querySelector('[data-cf-beacon]')) {
+  const beacon = document.createElement('script');
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.dataset.cfBeacon = JSON.stringify({ token: analyticsToken });
+  document.head.append(beacon);
+}
