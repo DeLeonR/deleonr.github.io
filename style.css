@@ -229,3 +229,17 @@ dialog [hidden] { display: none }
 }
 #conversation button:hover { text-decoration: underline }
 #next, #restart { width: auto; padding: 0 18px; justify-self: end }
+
+#tasks p { color: var(--muted); line-height: 1.5 }
+#tasks button:not([hidden]) {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin-top: 8px;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 15px;
+}
+#tasks button:hover { background: #8882 }
+#menu { width: auto; border: 0; background: transparent; font-size: 14px; color: var(--muted) }

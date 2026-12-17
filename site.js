@@ -30,6 +30,7 @@ theme.onclick = () => {
   syncTheme();
 };
 
+let motionPaused = false;
 const dialog = document.querySelector('dialog');
 if (dialog) {
   const form = document.querySelector('form');
@@ -61,7 +62,47 @@ if (dialog) {
     log.append(item);
   }
 
+  const tasks = dialog.querySelector('#tasks');
+  const menu = dialog.querySelector('#menu');
+  const compose = tasks.querySelector('#compose');
+  const appearance = tasks.querySelector('#appearance');
+  const motion = tasks.querySelector('#motion');
+  const prompt = tasks.querySelector('p');
+
+  function showTasks() {
+    chatting = true;
+    dialog.classList.add('chatting');
+    heading.textContent = 'Site assistant';
+    form.hidden = log.hidden = menu.hidden = true;
+    tasks.hidden = false;
+    prompt.textContent = 'Hi! What would you like to do?';
+    compose.textContent = fields.some(field => field.value) ? 'Continue your message' : 'Send a message';
+    appearance.textContent = document.body.classList.contains('light') ? 'Switch to dark mode' : 'Switch to light mode';
+    motion.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    motion.textContent = motionPaused ? 'Resume background' : 'Pause background';
+    compose.focus();
+  }
+  menu.onclick = showTasks;
+  compose.onclick = () => {
+    if (sent) restart.click();
+    else render(step);
+  };
+  appearance.onclick = () => {
+    theme.click();
+    dialog.close();
+  };
+  motion.onclick = () => {
+    motionPaused = !motionPaused;
+    dialog.close();
+  };
+  tasks.querySelector('#help').onclick = () => {
+    prompt.textContent = 'The theme follows your local time, switching at 7 AM and 7 PM. Use the sun or moon to override it. The envelope opens the full form, or I can guide you through a message here.';
+  };
+
   function render(index) {
+    tasks.hidden = true;
+    form.hidden = false;
+    menu.hidden = !chatting || submit.disabled;
     step = index;
     const reviewing = step === fields.length;
     log.replaceChildren();
@@ -94,9 +135,9 @@ if (dialog) {
       step = 0;
       sent = false;
     }
-    render(step);
+    if (chat && !submit.disabled) showTasks();
+    else render(step);
     dialog.showModal();
-    if (chat) render(step);
     updateMotion();
   }
   document.querySelector('#contact').onclick = () => openContact(false);
@@ -124,6 +165,7 @@ if (dialog) {
   };
   form.onsubmit = async event => {
     event.preventDefault();
+    if (form.hidden) return;
     if (chatting && (step !== fields.length || sent)) return;
     if (submit.disabled || form.elements.botcheck.checked) return;
     if (!form.elements.message.value.trim()) {
@@ -135,6 +177,7 @@ if (dialog) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     submit.disabled = true;
+    menu.hidden = true;
     fields.forEach(field => field.readOnly = true);
     log.querySelectorAll('button').forEach(button => button.disabled = true);
     statusText.textContent = 'Sending…';
@@ -159,7 +202,7 @@ if (dialog) {
 }
 
 function updateMotion() {
-  document.body.classList.toggle('paused', document.hidden || Boolean(dialog?.open));
+  document.body.classList.toggle('paused', motionPaused || document.hidden || Boolean(dialog?.open));
 }
 document.addEventListener('visibilitychange', updateMotion);
 dialog?.addEventListener('close', updateMotion);
