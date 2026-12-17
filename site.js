@@ -119,11 +119,11 @@ if (dialog) {
         body: JSON.stringify({ question }),
         signal: AbortSignal.timeout(4000)
       });
-      if (!response.ok) return null;
+      if (!response.ok) return undefined;
       const { answer } = await response.json();
       return typeof answer === 'string' ? answer.trim() : null;
     } catch {
-      return null;
+      return undefined;
     } finally {
       pending.remove();
       waiting = false;
@@ -133,7 +133,11 @@ if (dialog) {
 
   async function respond(text) {
     addLine(text, true);
-    const q = text.toLowerCase();
+    const q = text.toLowerCase().replace(/\s+/g, ' ');
+    if (/\b(?:are you|is this|am i (?:talking|speaking|chatting) (?:to|with)) (?:really |actually )?(?:an? )?(?:real(?: person| human)?|human|person|bot|chatbot|robot|ai|automated assistant)\b/.test(q)) {
+      addLine('I’m an automated assistant. To reach the site owner, choose “Send a message”.');
+      return;
+    }
     if (/\b(send|leave|write|compose|resume)\b.*\b(email|message|note|draft)\b|^(contact|email|message)\b/.test(q)) {
       addLine('I’ll help you prepare it. You’ll review it before sending.');
       startMessage();
@@ -163,7 +167,9 @@ if (dialog) {
         return;
       }
       if (tasks.hidden) return;
-      addLine('I don’t have an answer for that. Would you like to send a message to the owner?');
+      addLine(answer === undefined
+        ? 'I couldn’t check that right now. Would you like to send a message to the owner?'
+        : 'I don’t have an answer for that. Would you like to send a message to the owner?');
       if (fields[2].value) {
         addLine('Choose “Resume draft” to continue your existing message.');
       } else {
