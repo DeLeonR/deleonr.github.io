@@ -1,0 +1,28 @@
+name: Site health
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 8 * * 1'
+  workflow_run:
+    workflows: ['pages build and deployment']
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pages, links and deployment
+        env:
+          PAGES_RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: python3 .github/check_site.py
