@@ -85,7 +85,12 @@ button svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap
 .moon, .light .sun { display: none }
 .light .moon { display: block }
 main { text-align: center; align-self: center; padding: 32px 0 }
+header #theme { margin-left: auto }
+main:not(.missing) { position: relative }
+main strong { position: absolute; top: calc(100% - 16px); left: 50%; transform: translateX(-50%) }
 main img {
+  display: block;
+  margin-inline: auto;
   width: min(46vw, 34vh, 300px);
   height: auto;
   filter: brightness(1.8) drop-shadow(0 0 14px #aaaaaa38);
@@ -163,9 +168,9 @@ output:empty { display: none }
 @media (prefers-reduced-motion: reduce) {
   button, a { transition: none }
 }
-header strong svg { display: block; width: 100px; height: 24px; fill: currentColor }
+:is(header, main) strong svg { display: block; width: 100px; height: 24px; fill: currentColor }
 @media (prefers-reduced-motion: no-preference) {
-  header strong tspan {
+  :is(header, main) strong tspan {
     stroke: currentColor;
     stroke-width: .65;
     stroke-dasharray: 80;
@@ -178,13 +183,13 @@ header strong svg { display: block; width: 100px; height: 24px; fill: currentCol
   65% { fill-opacity: 0 }
   to { stroke-dashoffset: 0; stroke-opacity: 0; fill-opacity: 1 }
 }
-header strong svg { transition: opacity .8s }
-header strong.faded svg { opacity: 0 }
+:is(header, main) strong svg { transition: opacity .8s }
+:is(header, main) strong.faded svg { opacity: 0 }
 @media (hover: hover) {
-  header strong.faded:hover svg { opacity: 1; transition-duration: .3s }
+  :is(header, main) strong.faded:hover svg { opacity: 1; transition-duration: .3s }
 }
 @media (prefers-reduced-motion: reduce) {
-  header strong svg { transition: none }
+  :is(header, main) strong svg { transition: none }
 }
 
 .missing { padding: 24px 0 10vh }

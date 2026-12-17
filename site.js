@@ -1,4 +1,4 @@
-setTimeout(() => document.querySelector("header strong").classList.add("faded"), 5000);
+setTimeout(() => document.querySelector("header strong, main strong").classList.add("faded"), 5000);
 const theme = document.querySelector('#theme');
 function setTheme(light) {
   document.body.classList.toggle('light', light);
