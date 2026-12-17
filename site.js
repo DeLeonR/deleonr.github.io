@@ -1,3 +1,4 @@
+setTimeout(() => document.querySelector("header strong").classList.add("faded"), 5000);
 const theme = document.querySelector('#theme');
 function setTheme(light) {
   document.body.classList.toggle('light', light);
@@ -20,7 +21,6 @@ function syncTheme() {
   const light = overrideUntil === end ? !day : day;
   if (theme.getAttribute('aria-pressed') !== String(light)) {
     setTheme(light);
-    draw(performance.now());
   }
 }
 theme.onclick = () => {
@@ -33,9 +33,90 @@ theme.onclick = () => {
 const dialog = document.querySelector('dialog');
 if (dialog) {
   const form = document.querySelector('form');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('[type=submit]');
   const statusText = form.querySelector('output');
-  document.querySelector('#contact').onclick = () => dialog.showModal();
+  const log = dialog.querySelector('#conversation');
+  const next = form.querySelector('#next');
+  const restart = form.querySelector('#restart');
+  const heading = dialog.querySelector('#heading');
+  const fields = ['name', 'email', 'message'].map(key => form.elements[key]);
+  const questions = [
+    'Hi! I can help you send a message. What’s your name?',
+    'What email address should replies go to?',
+    'What would you like to say?'
+  ];
+  let chatting = false;
+  let step = 0;
+  let sent = false;
+
+  function bubble(text, stepIndex = -1) {
+    const item = document.createElement(stepIndex >= 0 ? 'button' : 'p');
+    item.textContent = text;
+    if (stepIndex >= 0) {
+      item.type = 'button';
+      item.setAttribute('aria-label', 'Edit ' + fields[stepIndex].name + ': ' + text);
+      item.onclick = () => render(stepIndex);
+      item.disabled = submit.disabled;
+    }
+    log.append(item);
+  }
+
+  function render(index) {
+    step = index;
+    const reviewing = step === fields.length;
+    log.replaceChildren();
+    log.hidden = !chatting;
+    dialog.classList.toggle('chatting', chatting);
+    heading.textContent = chatting ? 'Site assistant' : 'Send a message.';
+    fields.forEach((field, i) => {
+      field.closest('label').hidden = chatting && (i !== step || sent);
+      field.disabled = chatting && !reviewing && i !== step;
+      if (!chatting || sent || i > step) return;
+      bubble(questions[i]);
+      if (i < step) bubble(field.value, i);
+    });
+    if (chatting && reviewing && !sent) {
+      bubble('Ready to send? Tap any reply to edit it first.');
+    }
+    next.hidden = !chatting || reviewing;
+    next.textContent = step === 2 ? 'Review message →' : 'Continue →';
+    submit.hidden = chatting && (!reviewing || sent);
+    restart.hidden = !chatting || !sent;
+    if (chatting && dialog.open) {
+      (sent ? restart : reviewing ? submit : fields[step]).focus();
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  function openContact(chat) {
+    chatting = chat;
+    if (!chat) {
+      step = 0;
+      sent = false;
+    }
+    render(step);
+    dialog.showModal();
+    if (chat) render(step);
+    updateMotion();
+  }
+  document.querySelector('#contact').onclick = () => openContact(false);
+  document.querySelector('#chat').onclick = () => openContact(true);
+  restart.onclick = () => {
+    sent = false;
+    statusText.textContent = '';
+    render(0);
+  };
+  next.onclick = () => {
+    const field = fields[step];
+    field.value = field.value.trim();
+    if (field.reportValidity()) render(step + 1);
+  };
+  form.addEventListener('keydown', event => {
+    if (chatting && event.key === 'Enter' && !event.isComposing && fields.slice(0, 2).includes(event.target)) {
+      event.preventDefault();
+      next.click();
+    }
+  });
   document.querySelector('#close').onclick = () => dialog.close();
   form.oninput = () => {
     form.elements.message.setCustomValidity('');
@@ -43,6 +124,7 @@ if (dialog) {
   };
   form.onsubmit = async event => {
     event.preventDefault();
+    if (chatting && (step !== fields.length || sent)) return;
     if (submit.disabled || form.elements.botcheck.checked) return;
     if (!form.elements.message.value.trim()) {
       form.elements.message.setCustomValidity('Please enter a message.');
@@ -53,6 +135,8 @@ if (dialog) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     submit.disabled = true;
+    fields.forEach(field => field.readOnly = true);
+    log.querySelectorAll('button').forEach(button => button.disabled = true);
     statusText.textContent = 'Sending…';
     try {
       const response = await fetch(form.action, {
@@ -61,55 +145,25 @@ if (dialog) {
       });
       if (!response.ok || !(await response.json()).success) throw new Error();
       if ([...data].every(([key, value]) => form.elements[key].value === value)) form.reset();
+      sent = chatting;
       statusText.textContent = 'Thanks! Your message was sent.';
     } catch {
       statusText.textContent = 'Couldn’t confirm delivery. Your message is still here. Please try again.';
     } finally {
       clearTimeout(timer);
       submit.disabled = false;
+      fields.forEach(field => field.readOnly = false);
+      if (chatting) render(step);
     }
   };
 }
 
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let frame;
-function draw(time) {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  const phase = reduced.matches ? 0 : time / 4600;
-  ctx.clearRect(0, 0, w, h);
-  const light = document.body.classList.contains('light');
-  const fade = ctx.createLinearGradient(0, 0, w, 0);
-  const edge = light ? '#00000055' : '#ffffff66';
-  const gap = .5 - document.querySelector('main img').clientWidth / (2*w);
-  fade.addColorStop(0, edge);
-  fade.addColorStop(gap, 'transparent');
-  fade.addColorStop(1-gap, 'transparent');
-  fade.addColorStop(1, edge);
-  ctx.strokeStyle = fade;
-  const amplitude = Math.min(w, h) * .014;
-  ctx.beginPath();
-  for (let x = 0; x <= w + 2; x += 3) {
-    ctx.lineTo(x, h / 2 + amplitude * Math.sin(2 * Math.PI * x / w + phase));
-  }
-  ctx.stroke();
+function updateMotion() {
+  document.body.classList.toggle('paused', document.hidden || Boolean(dialog?.open));
 }
-function animate(time) {
-  draw(time);
-  if (!reduced.matches) frame = requestAnimationFrame(animate);
-}
-function resize() {
-  cancelAnimationFrame(frame);
-  const ratio = Math.min(devicePixelRatio, 2);
-  canvas.width = canvas.clientWidth * ratio;
-  canvas.height = canvas.clientHeight * ratio;
-  ctx.scale(ratio, ratio);
-  animate(performance.now());
-}
-window.addEventListener('resize', resize);
-reduced.addEventListener('change', resize);
-resize();
+document.addEventListener('visibilitychange', updateMotion);
+dialog?.addEventListener('close', updateMotion);
+updateMotion();
 
 syncTheme();
 document.addEventListener('visibilitychange', syncTheme);

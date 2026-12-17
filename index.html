@@ -26,11 +26,15 @@
   }
   </script>
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon-gray.svg">
-  <link rel="stylesheet" href="style.css?v=2.2.3">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="style.css?v=2.3.0">
+  <script defer src="site.js?v=2.3.0"></script>
 </head>
 <body>
-  <canvas aria-hidden="true"></canvas>
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 -1.2 8 2.4" preserveAspectRatio="none">
+      <path d="M0 0 Q1 2 2 0 T4 0 T6 0 T8 0" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
   <header>
     <strong>
       <svg viewBox="0 0 100 24" role="img" aria-label="DELE0N">
@@ -62,6 +66,12 @@
       <a hidden aria-label="LinkedIn" href="https://www.linkedin.com/in/deleonr/">
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12.1,13.8v19.1H5.7V13.8C5.7,13.8,12.1,13.8,12.1,13.8z M12.5,7.9c0,0.9-0.3,1.7-1,2.4c-0.7,0.6-1.5,0.9-2.6,0.9h0 c-1.1,0-1.9-0.3-2.5-0.9c-0.6-0.6-1-1.4-1-2.4c0-1,0.3-1.7,1-2.4S7.9,4.6,9,4.6s1.9,0.3,2.6,0.9S12.5,6.9,12.5,7.9z M35,22v11h-6.4 V22.7c0-1.4-0.3-2.4-0.8-3.2c-0.5-0.8-1.3-1.1-2.4-1.1c-0.8,0-1.5,0.2-2,0.7c-0.5,0.4-1,1-1.2,1.7c-0.1,0.4-0.2,0.9-0.2,1.6v10.7 h-6.4c0-5.1,0-9.3,0-12.5s0-5.1,0-5.7l0-0.9H22v2.8h0c0.3-0.4,0.5-0.8,0.8-1.1c0.3-0.3,0.6-0.6,1.1-1c0.5-0.4,1-0.6,1.7-0.8 c0.7-0.2,1.4-0.3,2.2-0.3c2.2,0,4,0.7,5.3,2.2C34.4,17,35,19.1,35,22L35,22z"/></svg>
       </a>
+      <button id="chat" aria-label="Chat with the site assistant" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linejoin="round" d="M7 3h10a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H10l-6 3v-4a5 5 0 0 1-2-4V8a5 5 0 0 1 5-5Z"/>
+          <path stroke-width="2.5" d="M8 11h0m4 0h0m4 0h0"/>
+        </svg>
+      </button>
       <button id="contact" aria-label="Send a message" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
       </button>
@@ -70,14 +80,17 @@
   <dialog aria-labelledby="heading">
     <button id="close" aria-label="Close contact form">×</button>
     <h2 id="heading">Send a message<span>.</span></h2>
+    <div id="conversation" role="log" aria-label="Conversation" hidden></div>
     <form action="https://api.web3forms.com/submit" method="post">
       <input type="hidden" name="access_key" value="7b3ad87e-e480-4bda-bb88-64ace9091849" />
       <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
       <label>Name<input name="name" autocomplete="name" required pattern=".*\S.*"></label>
       <label>Email<input name="email" type="email" autocomplete="email" required></label>
       <label>Message<textarea name="message" rows="4" required></textarea></label>
+      <button id="next" type="button" hidden>Continue →</button>
       <button class="primary" type="submit">Send message</button>
       <output role="status"></output>
+      <button id="restart" type="button" hidden>Start another message</button>
     </form>
   </dialog>
 </body>
